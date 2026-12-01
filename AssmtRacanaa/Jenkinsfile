@@ -7,18 +7,23 @@ pipeline {
         maven 'Maven3'
     }
 
-    // parameters {
-    //     string(
-    //         name: 'TEST_TAGS',
-    //         defaultValue: '@smoke',
-    //         description: 'Cucumber tags to execute'
-    //     )
-    // }
+    parameters {
+        choice(
+            name: 'BROWSER',
+            choices: ['DEFAULT', 'chrome', 'firefox'],
+            description: 'Select browser or use the default browser'
+        )
+
+        choice(
+            name: 'TEST_GROUP',
+            choices: ['ALL', 'SMOKE'],
+            description: 'Select test group'
+        )
+    }
 
     options {
         timestamps()
-        timeout(time: 60, unit: 'MINUTES')
-        buildDiscarder(logRotator(numToKeepStr: '10'))
+        skipDefaultCheckout(true)
     }
 
     stages {
@@ -31,31 +36,33 @@ pipeline {
 
         stage('Verify Java and Maven') {
             steps {
-                 'java -version'
-                 'mvn -version'
+                bat 'java -version'
+                bat 'mvn -version'
             }
         }
 
-        stage('Install Dependencies') {
+        stage('Execute TestNG Tests') {
             steps {
-                 'mvn clean install -DskipTests'
-            }
-        }
+                dir('AssmtRacanaa') {
+                    script {
+                        def mvnArgs = []
 
-        stage('Execute Automation Tests') {
-            steps {
-                 """
-                    mvn clean test \
-                    -Dbrowser=chrome \
-                    -Dheadless=true \
-                    -Dcucumber.filter.tags='${params.TEST_TAGS}'
-                """
-            }
-        }
+                        if (params.BROWSER != 'DEFAULT') {
+                            mvnArgs.add("-Dbrowser=${params.BROWSER}")
+                        }
 
-        stage('Generate Test Reports') {
-            steps {
-                echo 'Publiing automation test reports'
+                        if (params.TEST_GROUP == 'SMOKE') {
+                            mvnArgs.add('-Dgroups=smoke')
+                        }
+
+                        def command = 'mvn clean test ' +
+                                      mvnArgs.join(' ')
+
+                        echo "Executing: ${command}"
+
+                        bat command
+                    }
+                }
             }
         }
     }
@@ -63,13 +70,8 @@ pipeline {
     post {
         always {
             junit(
-                testResults: 'target/surefire-reports/*.xml',
+                testResults: 'AssmtRacanaa/target/surefire-reports/*.xml',
                 allowEmptyResults: true
-            )
-
-            archiveArtifacts(
-                artifacts: 'target/**/*.json,target/**/*.html',
-                allowEmptyArchive: true
             )
         }
 
@@ -78,11 +80,7 @@ pipeline {
         }
 
         failure {
-            echo 'Automation execution failed. Check Jenkins test reports.'
-        }
-
-        cleanup {
-            echo 'Pipeline execution completed.'
+            echo 'Automation execution failed. Check Console Output.'
         }
     }
 }
