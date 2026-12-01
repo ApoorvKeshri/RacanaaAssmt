@@ -18,60 +18,7 @@ import org.testng.annotations.Test;
 
 import java.time.Duration;
 
-public class Brokenimage {
-
-    private static final String BASE_URL =
-            "https://the-internet.herokuapp.com";
-
-    private WebDriver driver;
-    private WebDriverWait wait;
-
-    @BeforeMethod
-    public void setUp() {
-
-        String browser = System.getProperty("browser", "chrome");
-        boolean headless = Boolean.parseBoolean(
-                System.getProperty("headless", "true"));
-
-        if ("firefox".equalsIgnoreCase(browser)) {
-
-            FirefoxOptions options = new FirefoxOptions();
-
-            if (headless) {
-                options.addArguments("-headless");
-            }
-
-            driver = new FirefoxDriver(options);
-
-        } else {
-
-            ChromeOptions options = new ChromeOptions();
-
-            if (headless) {
-                options.addArguments("--headless=new");
-                options.addArguments("--no-sandbox");
-                options.addArguments("--disable-dev-shm-usage");
-            }
-
-            options.addArguments("--window-size=1440,1000");
-
-            driver = new ChromeDriver(options);
-        }
-
-        wait = new WebDriverWait(driver, Duration.ofSeconds(15));
-    }
-
-    @AfterMethod(alwaysRun = true)
-    public void tearDown() {
-
-        if (driver != null) {
-            driver.quit();
-        }
-    }
-
-    private void open(String path) {
-        driver.get(BASE_URL + path);
-    }
+public class Brokenimage extends BaseTest {
 
     // Test Case 1 - Smoke
     @Test(groups = {"smoke"})
