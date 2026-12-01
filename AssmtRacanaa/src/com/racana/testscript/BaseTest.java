@@ -20,13 +20,17 @@ public class BaseTest {
     protected WebDriver driver;
     protected WebDriverWait wait;
 
+    protected String baseUrl =
+            "https://the-internet.herokuapp.com";
+
     @BeforeClass(alwaysRun = true)
     public void setUp() {
 
         String browser = System.getProperty("browser", "chrome");
 
         boolean headless = Boolean.parseBoolean(
-                System.getProperty("headless", "false"));
+                System.getProperty("headless", "false")
+        );
 
         if (browser.equalsIgnoreCase("firefox")) {
 
@@ -55,14 +59,23 @@ public class BaseTest {
             driver = new ChromeDriver(options);
 
         } else {
+
             throw new IllegalArgumentException(
-                    "Unsupported browser: " + browser);
+                    "Unsupported browser: " + browser
+            );
         }
 
-        driver.manage().timeouts()
-                .implicitlyWait(Duration.ofSeconds(10));
+        driver.manage().window().maximize();
 
-        wait = new WebDriverWait(driver, Duration.ofSeconds(20));
+        wait = new WebDriverWait(
+                driver,
+                Duration.ofSeconds(20)
+        );
+    }
+
+    public void open(String path) {
+
+        driver.get(baseUrl + path);
     }
 
     @AfterClass(alwaysRun = true)
