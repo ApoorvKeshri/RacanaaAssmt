@@ -10,7 +10,7 @@ import org.testng.annotations.Test;
 
 import java.util.List;
 
-public class Brokenimage extends BaseTest {
+ class Brokenimage extends BaseTest {
 
     // Test Case 1 - Smoke
     // URL: https://the-internet.herokuapp.com/
