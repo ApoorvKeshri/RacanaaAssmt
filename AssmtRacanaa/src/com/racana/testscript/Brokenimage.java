@@ -2,38 +2,38 @@
 package com.racana.testscript;
 
 import org.openqa.selenium.By;
-import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.WebElement;
-import org.openqa.selenium.chrome.ChromeDriver;
-import org.openqa.selenium.chrome.ChromeOptions;
-import org.openqa.selenium.firefox.FirefoxDriver;
-import org.openqa.selenium.firefox.FirefoxOptions;
 import org.openqa.selenium.support.ui.ExpectedConditions;
 import org.openqa.selenium.support.ui.Select;
-import org.openqa.selenium.support.ui.WebDriverWait;
 import org.testng.Assert;
-import org.testng.annotations.AfterMethod;
-import org.testng.annotations.BeforeMethod;
 import org.testng.annotations.Test;
 
-import java.time.Duration;
+import java.util.List;
 
 public class Brokenimage extends BaseTest {
 
     // Test Case 1 - Smoke
+    // URL: https://the-internet.herokuapp.com/
     @Test(groups = {"smoke"})
     public void test01_homePageLoads() {
 
         open("/");
 
-        Assert.assertEquals(driver.getTitle(), "The Internet");
+        Assert.assertEquals(
+                driver.getTitle(),
+                "The Internet",
+                "Home page title is incorrect"
+        );
 
         Assert.assertTrue(
                 driver.findElement(By.tagName("h1"))
-                        .getText().contains("Welcome"));
+                        .getText().contains("Welcome"),
+                "Welcome heading not displayed"
+        );
     }
 
     // Test Case 2 - Smoke
+    // URL: https://the-internet.herokuapp.com/abtest
     @Test(groups = {"smoke"})
     public void test02_abTestingPageOpens() {
 
@@ -41,40 +41,56 @@ public class Brokenimage extends BaseTest {
 
         Assert.assertTrue(
                 driver.findElement(By.tagName("h3"))
-                        .getText().contains("A/B"));
+                        .getText().contains("A/B"),
+                "A/B Testing page not loaded"
+        );
     }
 
     // Test Case 3 - Smoke
+    // URL: https://the-internet.herokuapp.com/checkboxes
     @Test(groups = {"smoke"})
     public void test03_checkboxesPageLoads() {
 
         open("/checkboxes");
 
+        List<WebElement> checkboxes = driver.findElements(
+                By.cssSelector("input[type='checkbox']")
+        );
+
         Assert.assertEquals(
-                driver.findElements(
-                        By.cssSelector("input[type='checkbox']")
-                ).size(), 2);
+                checkboxes.size(),
+                2,
+                "Expected 2 checkboxes"
+        );
     }
 
     // Test Case 4 - Smoke
+    // URL: https://the-internet.herokuapp.com/dropdown
     @Test(groups = {"smoke"})
     public void test04_dropdownHasOptions() {
 
         open("/dropdown");
 
         Select dropdown = new Select(
-                driver.findElement(By.id("dropdown")));
+                driver.findElement(By.id("dropdown"))
+        );
 
-        Assert.assertEquals(dropdown.getOptions().size(), 3);
+        Assert.assertEquals(
+                dropdown.getOptions().size(),
+                3,
+                "Dropdown options count is incorrect"
+        );
 
         dropdown.selectByVisibleText("Option 1");
 
         Assert.assertEquals(
                 dropdown.getFirstSelectedOption().getText(),
-                "Option 1");
+                "Option 1"
+        );
     }
 
     // Test Case 5
+    // URL: https://the-internet.herokuapp.com/checkboxes
     @Test
     public void test05_firstCheckboxCanBeSelected() {
 
@@ -88,10 +104,14 @@ public class Brokenimage extends BaseTest {
             first.click();
         }
 
-        Assert.assertTrue(first.isSelected());
+        Assert.assertTrue(
+                first.isSelected(),
+                "First checkbox was not selected"
+        );
     }
 
     // Test Case 6
+    // URL: https://the-internet.herokuapp.com/checkboxes
     @Test
     public void test06_secondCheckboxCanBeDeselected() {
 
@@ -105,24 +125,34 @@ public class Brokenimage extends BaseTest {
             second.click();
         }
 
-        Assert.assertFalse(second.isSelected());
+        Assert.assertFalse(
+                second.isSelected(),
+                "Second checkbox was not deselected"
+        );
     }
 
     // Test Case 7
+    // URL: https://the-internet.herokuapp.com/inputs
     @Test
     public void test07_textInputAcceptsText() {
 
         open("/inputs");
 
-        WebElement input = driver.findElement(By.tagName("input"));
+        WebElement input = driver.findElement(
+                By.tagName("input")
+        );
 
         input.sendKeys("12345");
 
         Assert.assertEquals(
-                input.getAttribute("value"), "12345");
+                input.getAttribute("value"),
+                "12345",
+                "Input value does not match"
+        );
     }
 
     // Test Case 8
+    // URL: https://the-internet.herokuapp.com/login
     @Test
     public void test08_validLoginSucceeds() {
 
@@ -145,10 +175,18 @@ public class Brokenimage extends BaseTest {
         ).getText();
 
         Assert.assertTrue(
-                message.contains("You logged into a secure area!"));
+                message.contains("You logged into a secure area!"),
+                "Valid login failed"
+        );
+
+        Assert.assertTrue(
+                driver.getCurrentUrl().contains("/secure"),
+                "User was not redirected to secure area"
+        );
     }
 
     // Test Case 9
+    // URL: https://the-internet.herokuapp.com/login
     @Test
     public void test09_invalidLoginShowsError() {
 
@@ -171,10 +209,13 @@ public class Brokenimage extends BaseTest {
         ).getText();
 
         Assert.assertTrue(
-                message.contains("Your username is invalid!"));
+                message.contains("Your username is invalid!"),
+                "Expected invalid username error was not displayed"
+        );
     }
 
     // Test Case 10
+    // URL: https://the-internet.herokuapp.com/add_remove_elements/
     @Test
     public void test10_addAndRemoveElement() {
 
@@ -190,13 +231,26 @@ public class Brokenimage extends BaseTest {
                 )
         );
 
-        Assert.assertTrue(deleteButton.isDisplayed());
+        Assert.assertTrue(
+                deleteButton.isDisplayed(),
+                "Delete button was not added"
+        );
 
         deleteButton.click();
+
+        wait.until(
+                ExpectedConditions.numberOfElementsToBe(
+                        By.cssSelector("#elements button.added-manually"),
+                        0
+                )
+        );
 
         Assert.assertEquals(
                 driver.findElements(
                         By.cssSelector("#elements button.added-manually")
-                ).size(), 0);
+                ).size(),
+                0,
+                "Delete button was not removed"
+        );
     }
 }
