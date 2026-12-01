@@ -31,20 +31,20 @@ pipeline {
 
         stage('Verify Java and Maven') {
             steps {
-                sh 'java -version'
-                sh 'mvn -version'
+                 'java -version'
+                 'mvn -version'
             }
         }
 
         stage('Install Dependencies') {
             steps {
-                sh 'mvn clean install -DskipTests'
+                 'mvn clean install -DskipTests'
             }
         }
 
         stage('Execute Automation Tests') {
             steps {
-                sh """
+                 """
                     mvn clean test \
                     -Dbrowser=chrome \
                     -Dheadless=true \
@@ -55,7 +55,7 @@ pipeline {
 
         stage('Generate Test Reports') {
             steps {
-                echo 'Publishing automation test reports'
+                echo 'Publiing automation test reports'
             }
         }
     }
