@@ -7,13 +7,13 @@ pipeline {
         maven 'Maven3'
     }
 
-    parameters {
-        string(
-            name: 'TEST_TAGS',
-            defaultValue: '@smoke',
-            description: 'Cucumber tags to execute'
-        )
-    }
+    // parameters {
+    //     string(
+    //         name: 'TEST_TAGS',
+    //         defaultValue: '@smoke',
+    //         description: 'Cucumber tags to execute'
+    //     )
+    // }
 
     options {
         timestamps()
