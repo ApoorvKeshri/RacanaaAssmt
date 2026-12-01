@@ -1,0 +1,88 @@
+
+pipeline {
+    agent any
+
+    tools {
+        jdk 'JDK17'
+        maven 'Maven3'
+    }
+
+    parameters {
+        string(
+            name: 'TEST_TAGS',
+            defaultValue: '@smoke',
+            description: 'Cucumber tags to execute'
+        )
+    }
+
+    options {
+        timestamps()
+        timeout(time: 60, unit: 'MINUTES')
+        buildDiscarder(logRotator(numToKeepStr: '10'))
+    }
+
+    stages {
+
+        stage('Checkout') {
+            steps {
+                checkout scm
+            }
+        }
+
+        stage('Verify Java and Maven') {
+            steps {
+                sh 'java -version'
+                sh 'mvn -version'
+            }
+        }
+
+        stage('Install Dependencies') {
+            steps {
+                sh 'mvn clean install -DskipTests'
+            }
+        }
+
+        stage('Execute Automation Tests') {
+            steps {
+                sh """
+                    mvn clean test \
+                    -Dbrowser=chrome \
+                    -Dheadless=true \
+                    -Dcucumber.filter.tags='${params.TEST_TAGS}'
+                """
+            }
+        }
+
+        stage('Generate Test Reports') {
+            steps {
+                echo 'Publishing automation test reports'
+            }
+        }
+    }
+
+    post {
+        always {
+            junit(
+                testResults: 'target/surefire-reports/*.xml',
+                allowEmptyResults: true
+            )
+
+            archiveArtifacts(
+                artifacts: 'target/**/*.json,target/**/*.html',
+                allowEmptyArchive: true
+            )
+        }
+
+        success {
+            echo 'Automation execution completed successfully!'
+        }
+
+        failure {
+            echo 'Automation execution failed. Check Jenkins test reports.'
+        }
+
+        cleanup {
+            echo 'Pipeline execution completed.'
+        }
+    }
+}
