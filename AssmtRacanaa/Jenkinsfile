@@ -11,7 +11,7 @@ pipeline {
         choice(
             name: 'BROWSER',
             choices: ['DEFAULT', 'chrome', 'firefox'],
-            description: 'Select browser or use the default browser'
+            description: 'Select browser'
         )
 
         choice(
@@ -45,7 +45,7 @@ pipeline {
             steps {
                 dir('AssmtRacanaa') {
                     script {
-                        def mvnArgs = []
+                        def mvnArgs = ['clean', 'test']
 
                         if (params.BROWSER != 'DEFAULT') {
                             mvnArgs.add("-Dbrowser=${params.BROWSER}")
@@ -55,8 +55,7 @@ pipeline {
                             mvnArgs.add('-Dgroups=smoke')
                         }
 
-                        def command = 'mvn clean test ' +
-                                      mvnArgs.join(' ')
+                        def command = "mvn ${mvnArgs.join(' ')}"
 
                         echo "Executing: ${command}"
 
@@ -72,6 +71,11 @@ pipeline {
             junit(
                 testResults: 'AssmtRacanaa/target/surefire-reports/*.xml',
                 allowEmptyResults: true
+            )
+
+            archiveArtifacts(
+                artifacts: 'AssmtRacanaa/target/surefire-reports/**',
+                allowEmptyArchive: true
             )
         }
 
