@@ -14,7 +14,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
 
-public class UploadFile extends BaseTest {
+ class UploadFile extends BaseTest {
 
     private Path uploadFile;
 
